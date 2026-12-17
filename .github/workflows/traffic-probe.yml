@@ -1,0 +1,25 @@
+name: Synthetic target traffic diagnostics
+on: workflow_dispatch
+permissions: {}
+jobs:
+  probe:
+    if: github.repository == 'abinadwan/repopulse-v011-init-rehearsal' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    environment: repopulse
+    steps:
+      - name: Report only status and response shape
+        env:
+          TARGET_TOKEN: ${{ secrets.REPOPULSE_GITHUB_TOKEN }}
+          TARGET_CONFIG: ${{ secrets.REPOPULSE_TARGETS_JSON }}
+        run: |
+          node --input-type=module <<'JS'
+          const t=JSON.parse(process.env.TARGET_CONFIG).repositories;
+          if(t.length!==1 || t[0].expectedId!=='1500677772' || t[0].owner+'/'+t[0].repo!=='abinadwan/repopulse-v011-traffic-fixture' || t[0].enabled!==true || t[0].publishFrom!=='2026-12-16' || !process.env.TARGET_TOKEN) process.exit(1);
+          const base='https://api.github.com/repos/abinadwan/repopulse-v011-traffic-fixture';
+          for(const [key,suffix] of [['metadata',''],['views','/traffic/views?per=day'],['clones','/traffic/clones?per=day']]) {
+            const r=await fetch(base+suffix,{redirect:'error',signal:AbortSignal.timeout(10000),headers:{Authorization:'Bearer '+process.env.TARGET_TOKEN,Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2026-03-10'}});
+            const b=await r.json().catch(()=>null);
+            const msg=b?.message ?? '';
+            console.log(JSON.stringify({endpoint:key,status:r.status,acceptedPermissions:r.headers.get('x-accepted-github-permissions'),category:r.ok?'ok':/not accessible by personal access token/i.test(msg)?'token_access_denied':/not found/i.test(msg)?'not_found':r.status===401?'authentication':r.status===403?'forbidden':'other',publicPin:key==='metadata'?b?.id===1500677772&&b?.visibility==='public'&&b?.private===false:undefined,trafficShape:key!=='metadata'&&r.ok?{array:Array.isArray(b?.[key]),numericTotals:Number.isSafeInteger(b?.count)&&Number.isSafeInteger(b?.uniques),nullTotals:b?.count===null||b?.uniques===null}:undefined}));
+          }
+          JS
