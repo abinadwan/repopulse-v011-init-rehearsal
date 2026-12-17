@@ -4,8 +4,42 @@
     "1500677772": {
       "label": "abinadwan/repopulse-v011-traffic-fixture",
       "series": {
-        "clones": {},
-        "views": {}
+        "clones": {
+          "2026-12-16": {
+            "observedAt": "2026-12-17T13:38:29.973Z",
+            "state": "available",
+            "value": {
+              "count": 0,
+              "uniques": 0
+            }
+          },
+          "2026-12-17": {
+            "observedAt": "2026-12-17T13:38:29.973Z",
+            "state": "partial",
+            "value": {
+              "count": 0,
+              "uniques": 0
+            }
+          }
+        },
+        "views": {
+          "2026-12-16": {
+            "observedAt": "2026-12-17T13:38:29.394Z",
+            "state": "available",
+            "value": {
+              "count": 0,
+              "uniques": 0
+            }
+          },
+          "2026-12-17": {
+            "observedAt": "2026-12-17T13:38:29.394Z",
+            "state": "partial",
+            "value": {
+              "count": 0,
+              "uniques": 0
+            }
+          }
+        }
       }
     }
   },
